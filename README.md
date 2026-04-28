@@ -2,6 +2,34 @@
 # 🐳 Whale Copy Trader
 > Powered by GoldRush API — watch whale wallets and copy their trades
 
+> Track billion-dollar whale wallets in real time. Powered by GoldRush API.
+
+## 🌊 Live Demo
+Run locally with `npm start` → open `http://localhost:3000`
+
+## ✨ Features
+- 🟣 Solana + Ethereum + Polygon + BNB + Base + Avalanche + Arbitrum + Optimism
+- 📊 Real-time token holdings with USD values
+- 📡 Copy trade signals — see whale's largest position instantly
+- ⚡ One-click copy trade → opens Jupiter (Solana) or Uniswap (ETH)
+- 🐳 Deep ocean animated UI with real whale swimming
+- 🔄 Track unlimited wallets per session
+
+## 🚀 Setup
+1. Get free API key at [goldrush.dev](https://goldrush.dev)
+2. Clone this repo
+3. Create `.env` file: `GOLDRUSH_API_KEY=your_key_here`
+4. Run `npm install`
+5. Run `npm start`
+6. Open `http://localhost:3000`
+
+## 🛠 Built With
+- GoldRush API — blockchain data across 100+ chains
+- Node.js + Express — backend server
+- Vanilla HTML/CSS/JS — frontend
+- Canvas API — ocean animations
+
+
 ## Setup (5 minutes)
 
 ### Step 1 — Install dependencies
