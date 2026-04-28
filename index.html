@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🐳 WhaleTrack — Copy Trade Intelligence</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#010a18;
+  --surface:rgba(3,15,35,0.85);
+  --surface2:rgba(5,20,45,0.92);
+  --border:rgba(0,150,255,0.12);
+  --accent:#00c8ff;
+  --accent2:#00ff9d;
+  --accent3:#ff6b35;
+  --gold:#ffd700;
+  --text:#ddf0ff;
+  --muted:#3d6680;
+  --font:'Outfit',sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100vh;overflow-x:hidden;}
+
+/* SEQ BG */
+#bg-sequence {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 0;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* UI */
+.wrap{position:relative;z-index:10;max-width:1160px;margin:0 auto;padding:0 28px;}
+
+/* HEADER */
+nav{display:flex;align-items:center;justify-content:space-between;padding:24px 0 20px;animation:fadeDown 0.7s ease both;}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:translateY(0)}}
+.brand{display:flex;align-items:center;gap:12px;font-size:20px;font-weight:800;letter-spacing:-0.5px;}
+.brand-icon{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#0048c0,#009aff);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 0 22px rgba(0,154,255,0.45);animation:brandPulse 3s ease-in-out infinite;}
+@keyframes brandPulse{0%,100%{box-shadow:0 0 22px rgba(0,154,255,0.45)}50%{box-shadow:0 0 44px rgba(0,154,255,0.75),0 0 80px rgba(0,154,255,0.2)}}
+.brand-name span{color:var(--accent);}
+.nav-pills{display:flex;align-items:center;gap:12px;}
+.pill-live{display:flex;align-items:center;gap:7px;background:rgba(0,255,157,0.07);border:1px solid rgba(0,255,157,0.22);border-radius:24px;padding:6px 14px;font-size:11px;font-weight:700;color:var(--accent2);letter-spacing:2px;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--accent2);animation:dotPulse 1.4s ease-in-out infinite;}
+@keyframes dotPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.2;transform:scale(0.7)}}
+.pill-api{font-size:11px;color:var(--muted);border:1px solid var(--border);border-radius:8px;padding:6px 12px;font-family:var(--mono);}
+
+/* HERO */
+.hero{padding:72px 0 48px;max-width:760px;margin:0 auto;display:flex;flex-direction:column;align-items:center;text-align:center;animation:fadeUp 0.8s ease 0.2s both;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+.eyebrow{font-size:11px;font-weight:700;letter-spacing:3.5px;color:var(--accent);text-transform:uppercase;margin-bottom:18px;display:flex;align-items:center;justify-content:center;gap:10px;}
+.eyebrow::before{content:'';width:28px;height:1px;background:var(--accent);}
+.hero h1{font-size:clamp(38px,5.5vw,64px);font-weight:900;line-height:1.04;margin-bottom:20px;letter-spacing:-2px;}
+.hero h1 em{font-style:normal;color:var(--accent);text-shadow:0 0 50px rgba(0,200,255,0.55);}
+.hero-sub{font-size:16px;color:var(--muted);line-height:1.75;margin-bottom:40px;max-width:500px;text-align:center;}
+
+/* SEARCH CARD */
+.search-card{background:rgba(2,10,25,0.45);border:1px solid rgba(255,255,255,0.08);border-top:1px solid rgba(255,255,255,0.15);border-radius:24px;padding:32px;backdrop-filter:blur(40px);-webkit-backdrop-filter:blur(40px);box-shadow:0 30px 60px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.1);animation:fadeUp 0.8s ease 0.35s both;width:100%;}
+.search-row{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:20px;}
+.chain-sel{background:rgba(255,255,255,0.03);backdrop-filter:blur(10px);border:1px solid rgba(0,200,255,0.2);color:var(--text);font-family:var(--mono);font-size:14px;padding:16px 20px;border-radius:14px;outline:none;cursor:pointer;transition:all 0.3s;min-width:140px;box-shadow:inset 0 0 10px rgba(0,200,255,0.02);}
+.chain-sel:focus{border-color:var(--accent);box-shadow:0 0 15px rgba(0,200,255,0.2), inset 0 0 10px rgba(0,200,255,0.05);}
+.addr-input{flex:1;min-width:320px;background:rgba(255,255,255,0.03);backdrop-filter:blur(10px);border:1px solid rgba(0,200,255,0.3);color:var(--text);font-family:var(--mono);font-size:14px;padding:16px 24px;border-radius:14px;outline:none;transition:all 0.3s;box-shadow:0 0 15px rgba(0,200,255,0.15), inset 0 0 10px rgba(0,200,255,0.05);}
+.addr-input::placeholder{color:rgba(221,240,255,0.4);}
+.addr-input:focus{border-color:var(--accent);box-shadow:0 0 25px rgba(0,200,255,0.4), inset 0 0 15px rgba(0,200,255,0.1);}
+.track-btn{background:linear-gradient(135deg,#0055c8,#00c8ff);color:#fff;border:none;font-family:var(--font);font-size:15px;font-weight:800;padding:16px 36px;border-radius:14px;cursor:pointer;letter-spacing:0.5px;transition:all 0.3s;position:relative;overflow:hidden;white-space:nowrap;box-shadow:0 8px 20px rgba(0,200,255,0.3);}
+.track-btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(0,200,255,0.5);}
+.track-btn:active{transform:translateY(0)}
+.track-btn.busy{background:#1a3050;cursor:not-allowed;transform:none;box-shadow:none}
+.track-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.14),transparent);transform:translateX(-100%);transition:transform 0.5s}
+.track-btn:hover::after{transform:translateX(100%)}
+.presets{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;font-size:11px;color:var(--muted);}
+.preset{background:rgba(0,200,255,0.05);border:1px solid rgba(0,200,255,0.15);color:var(--accent);padding:6px 14px;border-radius:24px;cursor:pointer;font-size:11px;font-family:var(--mono);transition:all 0.3s;backdrop-filter:blur(5px);}
+.preset:hover{background:rgba(0,200,255,0.15);border-color:var(--accent);transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,200,255,0.2);}
+
+/* STATS */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:36px 0;animation:fadeUp 0.8s ease 0.45s both;}
+@media(max-width:680px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat{background:var(--surface2);border:1px solid var(--border);border-radius:16px;padding:20px;backdrop-filter:blur(22px);transition:transform 0.2s,border-color 0.2s;position:relative;overflow:hidden;}
+.stat::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--accent),transparent);opacity:0;transition:opacity 0.3s}
+.stat:hover{transform:translateY(-3px);border-color:rgba(0,200,255,0.28)}
+.stat:hover::after{opacity:1}
+.stat-lbl{font-size:10px;font-weight:700;letter-spacing:2.5px;color:var(--muted);text-transform:uppercase;margin-bottom:10px;}
+.stat-num{font-size:30px;font-weight:900;color:var(--accent);line-height:1;}
+.stat-info{font-size:11px;color:var(--muted);margin-top:6px;}
+
+/* RESULTS */
+#results{margin-bottom:70px;}
+.empty{text-align:center;padding:90px 0;color:var(--muted);}
+.empty-icon{font-size:76px;display:block;margin-bottom:20px;animation:emptyBob 4s ease-in-out infinite;filter:drop-shadow(0 0 24px rgba(0,160,255,0.45));}
+@keyframes emptyBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-16px) rotate(2deg)}}
+.empty h3{font-size:20px;font-weight:700;color:var(--text);margin-bottom:8px;}
+.empty p{font-size:13px;}
+
+.loading{display:flex;flex-direction:column;align-items:center;padding:90px 0;gap:22px;}
+.spin-wrap{width:58px;height:58px;position:relative;}
+.spin-wrap::before,.spin-wrap::after{content:'';position:absolute;border-radius:50%;border:2px solid transparent;animation:spinIt 1s linear infinite;}
+.spin-wrap::before{inset:0;border-top-color:var(--accent)}
+.spin-wrap::after{inset:9px;border-top-color:var(--accent2);animation-direction:reverse;animation-duration:0.65s}
+@keyframes spinIt{to{transform:rotate(360deg)}}
+.load-txt{font-size:13px;color:var(--muted);letter-spacing:2.5px;font-family:var(--mono);}
+
+/* WALLET CARD */
+.wcard{background:var(--surface2);border:1px solid var(--border);border-radius:22px;margin-bottom:26px;overflow:hidden;backdrop-filter:blur(26px);box-shadow:0 24px 70px rgba(0,0,0,0.55);animation:cardIn 0.5s ease both;}
+@keyframes cardIn{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+
+.wcard-head{padding:24px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;background:rgba(0,25,70,0.55);border-bottom:1px solid var(--border);}
+.winfo{display:flex;align-items:center;gap:14px;}
+.wavatar{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#003580,#0068c8);display:flex;align-items:center;justify-content:center;font-size:22px;box-shadow:0 4px 18px rgba(0,104,200,0.4);}
+.waddr{font-family:var(--mono);font-size:13px;color:var(--accent);text-decoration:none;transition:opacity 0.2s;}
+.waddr:hover{opacity:0.7}
+.wchain{font-size:11px;color:var(--muted);margin-top:3px;}
+.wtotal{font-size:28px;font-weight:900;color:var(--accent2);text-shadow:0 0 24px rgba(0,255,157,0.45);}
+
+/* SIGNAL */
+.signal{margin:20px 28px 0;background:linear-gradient(135deg,rgba(0,255,157,0.055),rgba(0,200,255,0.055));border:1px solid rgba(0,255,157,0.17);border-radius:14px;padding:15px 20px;display:flex;align-items:center;gap:15px;animation:sigPulse 3s ease-in-out infinite;}
+@keyframes sigPulse{0%,100%{box-shadow:0 0 0 0 rgba(0,255,157,0.12)}50%{box-shadow:0 0 0 9px rgba(0,255,157,0)}}
+.sig-ico{width:40px;height:40px;border-radius:11px;background:rgba(0,255,157,0.1);border:1px solid rgba(0,255,157,0.18);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.sig-title{font-size:13px;font-weight:800;color:var(--accent2);}
+.sig-sub{font-size:11px;color:var(--muted);margin-top:3px;}
+
+/* SECTION */
+.sec-head{padding:20px 28px 10px;display:flex;align-items:center;gap:12px;font-size:10px;font-weight:800;letter-spacing:3px;color:var(--muted);text-transform:uppercase;}
+.sec-head::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* HOLDINGS */
+.holdings{padding:0 28px 18px;display:grid;gap:6px;}
+.hrow{display:grid;grid-template-columns:30px 1fr auto;align-items:center;gap:14px;padding:13px 16px;border-radius:12px;background:rgba(0,0,0,0.22);transition:background 0.15s,transform 0.15s;animation:rowIn 0.4s ease both;}
+.hrow:hover{background:rgba(0,55,150,0.14);transform:translateX(5px)}
+@keyframes rowIn{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:translateX(0)}}
+.hrank{font-size:11px;color:var(--muted);text-align:center;font-family:var(--mono);}
+.hname{font-size:15px;font-weight:800;color:var(--text);}
+.hqty{font-size:11px;color:var(--muted);margin-top:2px;font-family:var(--mono);}
+.hval{font-size:14px;font-weight:700;color:var(--gold);font-family:var(--mono);}
+.hbar{grid-column:1/-1;height:2px;background:rgba(255,255,255,0.04);border-radius:2px;}
+.hbar-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,#0048b0,#00c8ff);animation:barGrow 1.1s ease both;}
+@keyframes barGrow{from{width:0!important}}
+
+/* TXS */
+.txs{padding:0 28px 26px;display:grid;gap:6px;}
+.txrow{display:grid;grid-template-columns:64px 1fr auto auto;align-items:center;gap:12px;padding:12px 16px;border-radius:12px;background:rgba(0,0,0,0.22);font-size:12px;font-family:var(--mono);animation:rowIn 0.4s ease both;transition:background 0.15s;}
+.txrow:hover{background:rgba(0,55,150,0.14)}
+.sent{color:var(--accent3);font-weight:700;font-size:10px;letter-spacing:1.5px;}
+.recv{color:var(--accent2);font-weight:700;font-size:10px;letter-spacing:1.5px;}
+.txhash a{color:var(--muted);text-decoration:none;transition:color 0.2s;}
+.txhash a:hover{color:var(--accent)}
+.txval{color:var(--gold);font-weight:700;text-align:right;}
+.txdate{color:var(--muted);font-size:10px;text-align:right;}
+
+.err-box{background:rgba(255,107,53,0.07);border:1px solid rgba(255,107,53,0.22);border-radius:16px;padding:30px;text-align:center;color:var(--accent3);font-size:14px;}
+
+footer{border-top:1px solid var(--border);padding:24px 0;margin-top:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:11px;color:var(--muted);}
+footer a{color:var(--accent);text-decoration:none;}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:#010810}::-webkit-scrollbar-thumb{background:#0a2040;border-radius:2px}
+</style>
+</head>
+<body>
+
+<!-- IMAGE SEQUENCE -->
+<canvas id="bg-sequence"></canvas>
+
+<!-- APP -->
+<div class="wrap">
+  <nav>
+    <div class="brand">
+      <div class="brand-icon">🐳</div>
+      <div class="brand-name">Whale<span>Track</span></div>
+    </div>
+    <div class="nav-pills">
+      <div class="pill-live"><div class="dot"></div>LIVE</div>
+    </div>
+  </nav>
+
+  <section class="hero">
+    <div class="eyebrow">On-chain intelligence</div>
+    <h1>Track <em>Whale</em><br>Wallets.<br>Trade with Insight.</h1>
+    <p class="hero-sub">Real-time blockchain data across 100+ chains. See what billion-dollar wallets are holding and use it as your trading edge.</p>
+
+    <div class="search-card">
+      <div class="search-row">
+        <select class="chain-sel" id="chainSel">
+          <option value="solana-mainnet">🟣 Solana</option>
+          <option value="eth-mainnet">🔷 Ethereum</option>
+          <option value="matic-mainnet">🟪 Polygon</option>
+          <option value="bsc-mainnet">🟡 BNB Chain</option>
+          <option value="base-mainnet">🔵 Base</option>
+          <option value="avalanche-mainnet">🔺 Avalanche</option>
+          <option value="arbitrum-mainnet">🔵 Arbitrum</option>
+          <option value="optimism-mainnet">🔴 Optimism</option>
+        </select>
+        <input class="addr-input" id="addrInput" placeholder="Paste wallet address..." spellcheck="false"/>
+        <button class="track-btn" id="trackBtn" onclick="track()">Track →</button>
+      </div>
+      <div class="presets">
+        <span>Quick load:</span>
+        <span class="preset" onclick="go('solana-mainnet','9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM')">🟣 Solana Whale</span>
+        <span class="preset" onclick="go('eth-mainnet','0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045')">vitalik.eth</span>
+        <span class="preset" onclick="go('eth-mainnet','0x47ac0Fb4F2D84898e4D9E7b4DaB3C24507a6D503')">Binance Whale</span>
+        <span class="preset" onclick="go('eth-mainnet','0xBE0eB53F46cd790Cd13851d5EFf43D12404d33E8')">Binance Cold</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><div class="stat-lbl">Chains</div><div class="stat-num">100+</div><div class="stat-info">Networks</div></div>
+    <div class="stat"><div class="stat-lbl">Data</div><div class="stat-num" style="color:var(--accent2)">Live</div><div class="stat-info">Real-time</div></div>
+    <div class="stat"><div class="stat-lbl">Tracked</div><div class="stat-num" id="cnt">0</div><div class="stat-info">This session</div></div>
+    <div class="stat"><div class="stat-lbl">Status</div><div class="stat-num" style="color:var(--accent2);font-size:16px">ONLINE</div><div class="stat-info">API connected</div></div>
+  </div>
+
+  <div id="results">
+    <div class="empty">
+      <span class="empty-icon">🐳</span>
+      <h3>No whale tracked yet</h3>
+      <p>Paste a wallet address or click a quick load preset</p>
+    </div>
+  </div>
+
+  <footer>
+    <div>Built with <a href="https://goldrush.dev" target="_blank">GoldRush API</a> — blockchain data across 100+ chains</div>
+    <div>⚠️ Research only. Not financial advice.</div>
+  </footer>
+</div>
+
+<script>
+// IMAGE SEQUENCE
+(function(){
+  const canvas = document.getElementById('bg-sequence');
+  const ctx = canvas.getContext('2d');
+  const frameCount = 40;
+  const images = [];
+  let loaded = 0;
+
+  for (let i = 1; i <= frameCount; i++) {
+    const img = new Image();
+    const idx = i.toString().padStart(3, '0');
+    img.src = `motion/new/ezgif-frame-${idx}.jpg`;
+    img.onload = () => {
+      loaded++;
+      if(loaded === 1){
+        canvas.width = img.width;
+        canvas.height = img.height;
+        ctx.drawImage(img, 0, 0);
+      }
+    };
+    images.push(img);
+  }
+
+  let currFrame = 0;
+  setInterval(() => {
+    if (loaded < frameCount) return;
+    currFrame = (currFrame + 1) % frameCount;
+    const img = images[currFrame];
+    if (img.width && img.height) {
+      canvas.width = img.width;
+      canvas.height = img.height;
+      ctx.drawImage(img, 0, 0);
+    }
+  }, 1000 / 12); // ~12 fps for smooth playback
+})();
+
+// APP
+let cnt=0;
+const $=id=>document.getElementById(id);
+
+function fmt(v){
+  if(!v&&v!==0)return'$0.00';
+  if(v>=1e9)return'$'+(v/1e9).toFixed(2)+'B';
+  if(v>=1e6)return'$'+(v/1e6).toFixed(2)+'M';
+  if(v>=1e3)return'$'+(v/1e3).toFixed(2)+'K';
+  return new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:2}).format(v);
+}
+function short(a){return a.length>16?a.slice(0,8)+'...'+a.slice(-6):a;}
+function fdate(d){if(!d)return'';return new Date(d).toLocaleDateString('en-US',{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'});}
+
+function go(chain,addr){
+  $('chainSel').value=chain;
+  $('addrInput').value=addr;
+  track();
+}
+
+async function track(){
+  const addr=$('addrInput').value.trim();
+  const chain=$('chainSel').value;
+  const btn=$('trackBtn');
+  const res=$('results');
+
+  if(!addr||addr.length<10){
+    $('addrInput').style.borderColor='var(--accent3)';
+    setTimeout(()=>$('addrInput').style.borderColor='',1200);
+    return;
+  }
+
+  btn.textContent='Loading...';btn.classList.add('busy');btn.disabled=true;
+  res.innerHTML=`<div class="loading"><div class="spin-wrap"></div><div class="load-txt">FETCHING WHALE DATA</div></div>`;
+
+  try{
+    // fetch balances
+    const bRes=await fetch(`/api/balances/${chain}/${addr}`);
+    const bData=await bRes.json();
+
+    let items=[];
+    if(bData.data&&bData.data.items){
+      items=bData.data.items
+        .filter(t=>t.balance&&Number(t.balance)>0)
+        .sort((a,b)=>(b.quote||0)-(a.quote||0))
+        .slice(0,10);
+    }
+
+    // fetch transactions (empty for solana)
+    let txs=[];
+    if(chain!=='solana-mainnet'){
+      const tRes=await fetch(`/api/transactions/${chain}/${addr}`);
+      const tData=await tRes.json();
+      txs=(tData.data?.items||[]).slice(0,5);
+    }
+
+    cnt++;$('cnt').textContent=cnt;
+    res.innerHTML=render(addr,chain,items,txs);
+
+  }catch(err){
+    res.innerHTML=`<div class="err-box">⚠️ ${err.message}<br><span style="font-size:11px;opacity:0.6;margin-top:8px;display:block">Check wallet address and try again</span></div>`;
+  }finally{
+    btn.textContent='Track →';btn.classList.remove('busy');btn.disabled=false;
+  }
+}
+
+function render(addr,chain,items,txs){
+  const total=items.reduce((s,t)=>s+(t.quote||0),0);
+  const top=items[0];
+  const maxVal=top?.quote||1;
+
+  const holdHTML=items.length===0
+    ?'<div style="padding:14px 16px;font-size:13px;color:var(--muted)">No token holdings found</div>'
+    :items.map((t,i)=>{
+      const sym=t.contract_ticker_symbol||t.contract_name||'UNKNOWN';
+      const qty=t.balance?(Number(t.balance)/Math.pow(10,t.contract_decimals||9)).toFixed(4):'?';
+      const pct=Math.round(((t.quote||0)/maxVal)*100);
+      return`<div class="hrow" style="animation-delay:${i*0.05}s">
+        <div class="hrank">${i+1}</div>
+        <div><div class="hname">${sym}</div><div class="hqty">${parseFloat(qty).toLocaleString()}</div></div>
+        <div style="display:flex;align-items:center;gap:10px;">
+  <div class="hval">${fmt(t.quote)}</div>
+  <a href="${chain==='solana-mainnet'
+    ? `https://jup.ag/swap/SOL-${t.contract_address}`
+    : `https://app.uniswap.org/#/swap?outputCurrency=${t.contract_address}`
+  }" target="_blank" style="background:linear-gradient(135deg,#0055c8,#009aff);color:#fff;border:none;font-family:var(--font);font-size:10px;font-weight:700;padding:5px 10px;border-radius:8px;cursor:pointer;text-decoration:none;white-space:nowrap;letter-spacing:0.5px;">COPY →</a>
+</div>
+        <div class="hbar"><div class="hbar-fill" style="width:${pct}%"></div></div>
+      </div>`;
+    }).join('');
+
+  const txHTML=txs.length===0
+    ?`<div style="padding:14px 16px;font-size:12px;color:var(--muted);font-family:var(--mono)">${chain==='solana-mainnet'?'Transaction history not available for Solana yet':'No recent transactions found'}</div>`
+    :txs.map((tx,i)=>{
+      const sent=tx.from_address?.toLowerCase()===addr.toLowerCase();
+      const hash=tx.tx_hash?tx.tx_hash.slice(0,14)+'...':'unknown';
+      return`<div class="txrow" style="animation-delay:${i*0.06}s">
+        <div class="${sent?'sent':'recv'}">${sent?'↑ SENT':'↓ RECV'}</div>
+        <div class="txhash"><a href="https://etherscan.io/tx/${tx.tx_hash}" target="_blank">${hash}</a></div>
+        <div class="txval">${fmt(tx.value_quote)}</div>
+        <div class="txdate">${fdate(tx.block_signed_at)}</div>
+      </div>`;
+    }).join('');
+
+  const explorer=chain==='solana-mainnet'
+    ?`https://solscan.io/account/${addr}`
+    :`https://etherscan.io/address/${addr}`;
+
+  return`<div class="wcard">
+    <div class="wcard-head">
+      <div class="winfo">
+        <div class="wavatar">🐳</div>
+        <div>
+          <a class="waddr" href="${explorer}" target="_blank">${short(addr)}</a>
+          <div class="wchain">${chain}</div>
+        </div>
+      </div>
+      <div class="wtotal">${fmt(total)}</div>
+    </div>
+    ${top?`<div class="signal">
+      <div class="sig-ico">📡</div>
+      <div>
+        <div class="sig-title">COPY SIGNAL — ${top.contract_ticker_symbol||top.contract_name||'TOKEN'} · ${fmt(top.quote)}</div>
+        <div class="sig-sub">Whale's largest position · Always research before copying</div>
+      </div>
+    </div>`:''}
+    <div class="sec-head">Top Holdings</div>
+    <div class="holdings">${holdHTML}</div>
+    <div class="sec-head">Recent Transactions</div>
+    <div class="txs">${txHTML}</div>
+  </div>`;
+}
+
+$('addrInput').addEventListener('keydown',e=>{if(e.key==='Enter')track();});
+</script>
+</body>
+</html>
