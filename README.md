@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # 🐳 Whale Copy Trader
 > Powered by GoldRush API — watch whale wallets and copy their trades
 
@@ -51,3 +52,6 @@ To any of these:
 
 ## ⚠️ Disclaimer
 This is for educational purposes only. Always do your own research before trading.
+=======
+# whale-tracker
+>>>>>>> 3c6ccc7c1fc7d3b66d03e22dc96b171cd1cfbef4
